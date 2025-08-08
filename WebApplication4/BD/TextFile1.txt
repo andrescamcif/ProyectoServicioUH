@@ -1,0 +1,90 @@
+﻿
+USE serviciotecnicoUH
+GO
+
+ALTER TABLE USUARIOS   -- MODIFICAR TABLA DE USUARIO
+ADD clave varchar(50)  -- AGREGAR CAMPO:Clave TIPO: VARCHAR
+
+ALTER TABLE USUARIOs
+ADD idrol int
+
+ALTER TABLE USUARIOS
+ADD CONSTRAINT FK_IDROL FOREIGN KEY (idrol) REFERENCES Rol(id)
+
+
+create table Rol
+(
+ id int identity primary key,
+ nombre varchar(30) not null
+ )
+
+ -- procedimiento almacenado : Store procedure
+
+ -- PA consultar
+
+ create procedure consulta_usuario
+as
+	begin
+		select usuarioid, nombre, correo, clave, telefono, idrol from usuarios
+	end
+
+ create procedure consulta_usuario_filtro
+ @id int
+as
+	begin
+		select usuarioid, nombre, correo, clave, telefono, idrol from usuarios where UsuarioID=@id
+		
+	end
+
+exec consulta_usuario_filtro 3
+
+
+-- PA ingresar usuarios
+
+create procedure ingresar_usuario
+@nombre varchar(50),
+@correo varchar(50),
+@clave  varchar(50),
+@telefono varchar(50),
+@idrol int
+  as
+	begin
+	     insert into usuarios (nombre, correo, clave, telefono, idrol)
+		 values (@nombre,@correo,@clave,@telefono,@idrol )
+	end
+
+-- PA borrar usuarios
+create procedure borrar_usuario
+@id int
+ as 
+	begin
+		delete usuarios where usuarioid = @id
+	end
+
+exec ingresar_usuario 'Susana Jimenez', 'sjimenez@uh.com','123','8888',3
+
+exec consulta_usuario
+
+exec borrar_usuario 2
+
+ -- PA para el login
+
+CREATE procedure validar_usuario
+ @correo varchar(50),
+ @clave varchar(50)
+	as 
+		begin
+		 select correo, clave, nombre, idrol, UsuarioID from usuarios 
+		  where correo =@correo and clave=@clave
+		end
+
+
+
+exec validar_usuario 'mlopez@uh.com', '123'
+
+/*
+si usuario existe retorno = 1
+si usuario  No existe retorno = 0
+Tecnico = Asignaciones, Reparaciones, Detalle reparaciones
+Administrador = ve todo 
+*/
